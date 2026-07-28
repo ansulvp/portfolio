@@ -1,0 +1,1 @@
+export type Act = { id: string; role: string; period: string; bullets: string[]; takeaway: string; }; export const acts: Act[] = [];

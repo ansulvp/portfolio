@@ -1,0 +1,1 @@
+export type FilmEntry = { title: string; director: string; year: string; hotTake: string; rating: number; }; export type InterestCard = { id: string; title: string; image: string; rotationDeg: number; }; export const filmLog: FilmEntry[] = []; export const interestCards: InterestCard[] = []; export const directorsStatement = "I like films.";

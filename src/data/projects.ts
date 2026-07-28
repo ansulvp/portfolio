@@ -1,0 +1,1 @@
+export type Project = { id: string; title: string; logline: string; year: string; tags: string[]; description: string; process: string; tools: string[]; link?: string; }; export const projects: Project[] = [];

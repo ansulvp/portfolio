@@ -1,0 +1,1 @@
+export type PuzzleTile = { id: string; index: number; }; export const generateShuffledTiles = () => [];
