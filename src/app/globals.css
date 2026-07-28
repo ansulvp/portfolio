@@ -1,15 +1,4 @@
-@import 'tailwindcss';
-
-@theme inline {
-  --color-ink: #141210;
-  --color-screen: #F5EFE4;
-  --color-projector: #E0A83E;
-  --color-velvet: #7A2E2E;
-  --color-fog: #8A857C;
-  --font-serif: 'Fraunces Variable', 'Fraunces', serif;
-  --font-sans: 'DM Sans Variable', 'DM Sans', sans-serif;
-  --font-handwriting: 'Caveat Variable', 'Caveat', cursive;
-}
+@import "tailwindcss";
 
 :root {
   --ink: #141210;
@@ -17,55 +6,159 @@
   --projector: #E0A83E;
   --velvet: #7A2E2E;
   --fog: #8A857C;
+
+  /* Shared noise tile so a scoped grain layer can reuse it without inheriting
+     the fixed, full viewport geometry of .film-grain. */
+  --grain-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+@theme {
+  --color-ink: var(--ink);
+  --color-screen: var(--screen);
+  --color-projector: var(--projector);
+  --color-velvet: var(--velvet);
+  --color-fog: var(--fog);
+
+  --font-serif: var(--font-fraunces), serif;
+  --font-sans: var(--font-dm-sans), sans-serif;
+  --font-caveat: var(--font-caveat), cursive;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  /* Horizontal clipping lives on the root, not the body. Keeping the body free
+     of an overflow rule means the modal scroll lock can hand it back cleanly. */
+  overflow-x: hidden;
 }
 
 body {
-  background-color: var(--color-ink);
-  color: var(--color-screen);
+  background-color: var(--ink);
+  color: var(--screen);
+  font-family: var(--font-dm-sans), sans-serif;
 }
 
+/* Focus rings stay amber everywhere, including on the cream section */
+:focus-visible {
+  outline: 2px solid var(--projector);
+  outline-offset: 3px;
+}
+
+.bg-screen :focus-visible,
+.tone-light :focus-visible {
+  outline-color: var(--velvet);
+}
+
+/* Handwritten annotations strictly scoped to Caveat font */
+.font-handwriting {
+  font-family: var(--font-caveat), cursive;
+}
+
+/* Film grain overlay under 5 percent opacity */
 .film-grain {
   position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  background-image: var(--grain-image);
+}
+
+/* Same texture, scoped to its own box. Used by the win overlay so the flicker
+   plays over the poster instead of the whole document. */
+.grain-layer {
+  position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 50;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  opacity: 0.04;
+  opacity: 0.035;
+  background-image: var(--grain-image);
 }
 
+/* Film-strip sprocket-edge horizontal divider */
 .sprocket-divider {
-  height: 24px;
   width: 100%;
-  background-image: radial-gradient(circle at 12px 12px, transparent 4px, var(--color-ink) 5px);
-  background-size: 24px 24px;
-  background-position: center;
+  height: 24px;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='24' viewBox='0 0 40 24' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='40' height='24' fill='%23141210'/%3E%3Crect x='4' y='4' width='8' height='16' rx='2' fill='%23E0A83E' fill-opacity='0.25'/%3E%3Cline x1='0' y1='12' x2='40' y2='12' stroke='%238A857C' stroke-width='1' stroke-dasharray='4 4'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
-  border-top: 1px solid var(--color-fog);
-  border-bottom: 1px solid var(--color-fog);
-  background-color: var(--color-fog);
-  opacity: 0.2;
 }
 
-.font-handwriting {
-  font-family: var(--font-handwriting);
+/* Page turn corners. The cursor is the same sketched arrow used in the margins,
+   so the affordance is drawn in the site's own hand rather than borrowed from
+   the browser. Falls back to the pointer where a custom cursor is refused. */
+.corner-next {
+  cursor:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='36'%20height='24'%20viewBox='0%200%2036%2024'%3E%3Cg%20fill='none'%20stroke='%23E0A83E'%20stroke-width='2.2'%20stroke-linecap='round'%3E%3Cpath%20d='M3%2012.5C10%209.5%2020%2010.5%2031%2011.5'/%3E%3Cpath%20d='M31%2011.5C27.5%209%2025%206.5%2023%203.5'/%3E%3Cpath%20d='M31%2011.5C27%2013.5%2024%2016%2021.5%2019.5'/%3E%3C/g%3E%3C/svg%3E")
+      18 12,
+    pointer;
 }
 
+.corner-previous {
+  cursor:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='36'%20height='24'%20viewBox='0%200%2036%2024'%3E%3Cg%20fill='none'%20stroke='%23E0A83E'%20stroke-width='2.2'%20stroke-linecap='round'%3E%3Cpath%20d='M33%2012.5C26%209.5%2016%2010.5%205%2011.5'/%3E%3Cpath%20d='M5%2011.5C8.5%209%2011%206.5%2013%203.5'/%3E%3Cpath%20d='M5%2011.5C9%2013.5%2012%2016%2014.5%2019.5'/%3E%3C/g%3E%3C/svg%3E")
+      18 12,
+    pointer;
+}
+
+/* Scrapbook tape strip for the Off Screen interest cards */
+.scrapbook-card {
+  position: relative;
+}
+
+.scrapbook-card::before {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  left: 1.25rem;
+  width: 4.5rem;
+  height: 1.5rem;
+  background-color: var(--projector);
+  opacity: 0.35;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.scrapbook-card:nth-child(even)::before {
+  left: auto;
+  right: 1.25rem;
+  transform: rotate(5deg);
+}
+
+/* Win overlay grain flicker, disabled under reduced motion below */
+@keyframes grain-flicker {
+  0%, 100% { opacity: 0.035; }
+  25% { opacity: 0.09; }
+  50% { opacity: 0.02; }
+  75% { opacity: 0.07; }
+}
+
+.grain-flicker {
+  animation: grain-flicker 0.35s steps(2, end) 6;
+}
+
+@keyframes projector-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+.projector-pulse {
+  animation: projector-pulse 2s ease-in-out infinite;
+}
+
+/* Constraint 13: strip non-essential motion, keep the puzzle usable */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
-  ::before,
-  ::after {
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-projector);
-  outline-offset: 4px;
 }

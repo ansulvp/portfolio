@@ -1,16 +1,28 @@
-import { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 interface HeadlineProps {
-  children: ReactNode;
+  children: React.ReactNode;
   className?: string;
-  as?: 'h1' | 'h2' | 'h3';
+  as?: "h1" | "h2" | "h3";
+  id?: string;
 }
 
-export function Headline({ children, className, as: Component = 'h2' }: HeadlineProps) {
+export default function Headline({
+  children,
+  className,
+  as: Tag = "h2",
+  id,
+}: HeadlineProps) {
   return (
-    <Component className={cn("font-serif text-[clamp(2.5rem,7vw,6rem)] leading-tight text-screen", className)}>
+    <Tag
+      id={id}
+      className={cn(
+        "font-serif font-semibold leading-[0.95] tracking-[-0.02em]",
+        "text-[clamp(1.9rem,10cqw,4rem)]",
+        className,
+      )}
+    >
       {children}
-    </Component>
+    </Tag>
   );
 }

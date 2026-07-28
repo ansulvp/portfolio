@@ -1,57 +1,86 @@
-import React from "react";
-import { Kicker } from "@/components/ui/Kicker";
-import { Headline } from "@/components/ui/Headline";
+import Kicker from "@/components/ui/Kicker";
+import Headline from "@/components/ui/Headline";
 import { cn } from "@/lib/utils";
 
 interface SectionShellProps {
+  /** Anchor target and page id, e.g. "projects". */
   id: string;
-  reelNumber: string;
+  /** Reel marker copy, e.g. "REEL 02". */
+  reel: string;
   kicker: string;
-  headline: string;
+  headline: React.ReactNode;
   children: React.ReactNode;
+  /** "light" flips the section to the cream stock used by the Off Screen run. */
+  tone?: "dark" | "light";
   className?: string;
-  invertColors?: boolean;
+  headerExtra?: React.ReactNode;
+  /**
+   * Hands the children whatever height the header leaves over, as a flex
+   * column. The puzzle uses it to size its board off real leftover space
+   * instead of a hand tuned calc that only holds at one viewport.
+   */
+  fill?: boolean;
 }
 
+/**
+ * Shared page frame: reel marker in the top corner, kicker plus headline, then
+ * content, all sized to one leaf of the book.
+ *
+ * Vertical rhythm is set for a fixed height page rather than a scrolling
+ * document, and the headline runs a step smaller than the cover for the same
+ * reason. Nothing here scrolls: a page that will not fit is split in the page
+ * model instead.
+ */
 export default function SectionShell({
   id,
-  reelNumber,
+  reel,
   kicker,
   headline,
   children,
+  tone = "dark",
   className,
-  invertColors = false,
+  headerExtra,
+  fill = false,
 }: SectionShellProps) {
+  const headingId = `${id}-headline`;
+
   return (
     <section
       id={id}
+      aria-labelledby={headingId}
       className={cn(
-        "relative px-6 py-24 md:py-32",
-        invertColors ? "bg-screen text-ink" : "bg-ink text-screen",
-        className
+        "relative flex h-full flex-col justify-center px-5 pt-5 pb-6 @md:px-8 @md:pt-6 @md:pb-7 @2xl:px-10",
+        tone === "dark" ? "bg-ink text-screen" : "bg-screen text-ink",
+        className,
       )}
     >
-      <div className="max-w-6xl mx-auto relative">
-        <span
-          className={cn(
-            "absolute top-0 right-0 text-[0.65rem] uppercase tracking-[0.3em] font-sans",
-            invertColors ? "text-fog" : "text-fog"
-          )}
-        >
-          REEL {reelNumber}
-        </span>
-
-        <div className="mb-12">
-          <Kicker>{kicker}</Kicker>
-          <Headline as="h2" className={cn("mt-2", invertColors ? "text-ink" : undefined)}>
+      <div
+        className={cn(
+          "mx-auto w-full max-w-6xl",
+          fill ? "flex min-h-0 flex-1 flex-col" : null,
+        )}
+      >
+        <div className={cn(fill ? "mb-3 shrink-0 @md:mb-4" : "mb-3 @md:mb-5 @2xl:mb-7")}>
+          <p
+            className={cn(
+              "mb-2 font-sans text-[0.68rem] font-bold uppercase tracking-[0.3em] @md:mb-3 @2xl:mb-4",
+              // ink/50 on cream measures 3.4:1, under AA for 11px bold.
+              tone === "dark" ? "text-fog" : "text-ink/70",
+            )}
+          >
+            {reel}
+          </p>
+          <Kicker tone={tone}>{kicker}</Kicker>
+          <Headline
+            id={headingId}
+            className="mt-3 max-w-4xl text-[clamp(1.3rem,7.2cqw,3rem)]"
+          >
             {headline}
           </Headline>
+          {headerExtra}
         </div>
-
-        {children}
+        {fill ? <div className="flex min-h-0 flex-1 flex-col">{children}</div> : children}
       </div>
-
-      <div className="sprocket-divider mt-24" />
     </section>
   );
 }

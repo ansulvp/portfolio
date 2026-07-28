@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-07-28T06:00:48.669Z",
+  "totalTests": 19,
+  "passed": 19,
+  "failed": 0,
+  "skipped": 0,
+  "durationMs": 33214,
+  "mode": "playwright-live",
+  "tiers": [
+    {
+      "tier": "Tier 1: Feature Coverage",
+      "file": "tier1_features.spec.ts",
+      "testsCount": 8,
+      "exists": true
+    },
+    {
+      "tier": "Tier 2: Boundary & Corner Cases",
+      "file": "tier2_boundaries.spec.ts",
+      "testsCount": 5,
+      "exists": true
+    },
+    {
+      "tier": "Tier 3: Cross-Feature Interactions",
+      "file": "tier3_cross_feature.spec.ts",
+      "testsCount": 4,
+      "exists": true
+    },
+    {
+      "tier": "Tier 4: Real-World User Navigation",
+      "file": "tier4_real_world.spec.ts",
+      "testsCount": 2,
+      "exists": true
+    }
+  ]
+}
